@@ -27,6 +27,15 @@ function checkGate(line: string): string {
   if (/[\r\n]/.test(line)) {
     problems.push("the excuse must fit on a single line");
   }
+  // One standalone sentence: a single terminator, at the very end,
+  // and no doubled spaces from a careless edit.
+  const terminators = line.match(/[.!?]+(?=\s|$)/g) ?? [];
+  if (terminators.length !== 1 || !line.endsWith(".")) {
+    problems.push("the excuse must be exactly one sentence ending in a full stop");
+  }
+  if (/ {2}/.test(line)) {
+    problems.push("the excuse must not contain doubled spaces");
+  }
   if (fileBody.length < GATE.min || fileBody.length > GATE.max) {
     problems.push(
       `entry.txt would be ${fileBody.length} characters including its newline; allowed range is ${GATE.min}–${GATE.max}`,
