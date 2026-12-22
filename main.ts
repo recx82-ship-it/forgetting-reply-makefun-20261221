@@ -1,20 +1,53 @@
-// One-line excuse for forgetting to reply, written for the thread itself.
-// The joke: the answer existed, was rehearsed out loud, and was then
-// archived by the brain as if it had already been delivered.
+/**
+ * Funniest One-Line Excuse for Forgetting to Reply
+ *
+ * Premise: the reply was composed with total conviction — just never
+ * typed. The phone, fooled by that confidence, closed the ticket,
+ * applauded the performance, and clocked off for the night.
+ *
+ * Output contract: entry.txt holds exactly one line, and the whole
+ * file (trailing newline included) stays within 1–200 characters.
+ */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const excuse =
-  "Sorry — I read it in the shower, rehearsed the perfect reply to the shampoo bottle, and my brain filed the whole chat under 'sent'.";
+const EXCUSE =
+  "Sorry, I replied in my head so confidently that my phone marked it handled, applauded politely, and went straight to sleep.";
 
-const MAX_CHARS = 200;
-if (excuse.length >= MAX_CHARS) {
-  throw new Error(`Excuse must stay under ${MAX_CHARS} characters, got ${excuse.length}.`);
+const GATE = { min: 1, max: 200 } as const;
+
+/** Reject anything the bounty gate would reject, before writing. */
+function checkGate(line: string): string {
+  const fileBody = `${line}\n`;
+  const problems: string[] = [];
+
+  if (line.trim() !== line || line.length === 0) {
+    problems.push("the excuse must not be empty or padded with spaces");
+  }
+  if (/[\r\n]/.test(line)) {
+    problems.push("the excuse must fit on a single line");
+  }
+  if (fileBody.length < GATE.min || fileBody.length > GATE.max) {
+    problems.push(
+      `entry.txt would be ${fileBody.length} characters including its newline; allowed range is ${GATE.min}–${GATE.max}`,
+    );
+  }
+
+  if (problems.length > 0) {
+    throw new Error(`Gate check failed: ${problems.join("; ")}.`);
+  }
+  return fileBody;
 }
-if (excuse.split("\n").length !== 1) {
-  throw new Error("Excuse must be exactly one line.");
+
+function main(): void {
+  const body = checkGate(EXCUSE);
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, "entry.txt"), body, "utf8");
+
+  console.log(EXCUSE);
+  console.log(`(${body.length} characters in entry.txt, newline included)`);
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(`${outDir}/entry.txt`, excuse + "\n", "utf8");
-console.log(excuse);
+main();
