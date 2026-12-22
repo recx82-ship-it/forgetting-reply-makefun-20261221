@@ -1,26 +1,20 @@
-// Funniest One-Line Excuse for Forgetting to Reply.
-//
-// The reply really was composed and delivered with feeling -- to an
-// audience of one shampoo bottle, in the shower. The brain then
-// filed the whole conversation under "sent", which is why the thread
-// stayed silent. One standalone sentence that could sit in the very
-// message thread it apologises to, inside the 200-character gate.
+// One-line excuse for forgetting to reply, written for the thread itself.
+// The joke: the answer existed, was rehearsed out loud, and was then
+// archived by the brain as if it had already been delivered.
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const line =
-  "Sorry, I read it in the shower, gave the shampoo bottle a brilliant reply, and my brain filed the whole conversation under 'sent'.";
+const excuse =
+  "Sorry — I read it in the shower, rehearsed the perfect reply to the shampoo bottle, and my brain filed the whole chat under 'sent'.";
 
-const LIMIT = 200;
-if (line.length > LIMIT) {
-  throw new Error(`Excuse is ${line.length} characters; the limit is ${LIMIT}.`);
+const MAX_CHARS = 200;
+if (excuse.length >= MAX_CHARS) {
+  throw new Error(`Excuse must stay under ${MAX_CHARS} characters, got ${excuse.length}.`);
 }
-if (line.includes("\n")) {
-  throw new Error("Excuse must stay on one line.");
-}
-if (!line.startsWith("Sorry,")) {
-  throw new Error("Excuse should open with the apology it owes the thread.");
+if (excuse.split("\n").length !== 1) {
+  throw new Error("Excuse must be exactly one line.");
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", `${line}\n`, "utf8");
-console.log(line);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(`${outDir}/entry.txt`, excuse + "\n", "utf8");
+console.log(excuse);
